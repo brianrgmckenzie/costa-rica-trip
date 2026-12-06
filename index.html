@@ -67,6 +67,8 @@ details.b[open] .chev{transform:rotate(90deg)}
 .out{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0;margin-left:8px}
 .gate select{appearance:none}
 #net{background:var(--card);border:1px solid var(--hot);color:var(--hot);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+.cal{font:600 13px var(--font-b);margin-top:10px;padding:6px 12px;border-radius:20px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
+.cal:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .err{color:var(--hot);min-height:1.5em;margin:0}
 [hidden]{display:none!important}
 </style>
@@ -98,13 +100,13 @@ const idb=async(mode,fn)=>{
 };
 const save=v=>idb('readwrite',s=>s.put({...v,savedAt:new Date().toISOString()},'data')).catch(()=>{});
 const wipe=()=>idb('readwrite',s=>s.clear()).catch(()=>{});
-let cur='trip';
+let cur='trip',lastTrip=null;
 const when=t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function render(d){
-  const day=x=>`<article class="card${x.big?' big':''}"><div class="date">${esc(x.date)}</div><h2>${fmt(x.title)}</h2>${x.body?`<p>${fmt(x.body)}</p>`:''}</article>`;
+  const day=x=>`<article class="card${x.big?' big':''}"><div class="date">${esc(x.date)}</div><h2>${fmt(x.title)}</h2>${x.body?`<p>${fmt(x.body)}</p>`:''}<button class="cal" data-day="${esc(x.iso||'')}">Add to calendar</button></article>`;
   const bk=x=>`<details class="b"${x.open?' open':''}><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> ${esc(x.title)}</span><span class="c">${esc(x.cost)}</span><span class="s">${esc(x.sub)}</span><span class="p ${x.pillClass||''}">${esc(x.pill)}</span></summary><dl class="dl">${x.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${br(r[1])}</dd>`).join('')}</dl></details>`;
-  const t=d.trip;
-  $('trip').innerHTML=`<h1>${esc(t.title)}</h1><p class="sub">${esc(t.sub)}</p><ul class="stops" aria-label="Where we stay">${t.stops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Itinerary</h3>${t.days.map(day).join('')}<h3>Bookings</h3><div class="bk">${t.bookings.map(bk).join('')}</div><p class="foot">${t.updated_at?'Synced from Brian&#39;s planning sheet. Last updated '+esc(when(t.updated_at))+'. Send questions and changes to Brian.':esc(t.foot||'')}</p>`;
+  const t=d.trip;lastTrip=t;
+  $('trip').innerHTML=`<h1>${esc(t.title)}</h1><p class="sub">${esc(t.sub)}</p><ul class="stops" aria-label="Where we stay">${t.stops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Itinerary</h3><button class="cal" data-day="all" style="margin:0 0 12px">Add whole trip to calendar</button>${t.days.map(day).join('')}<h3>Bookings</h3><div class="bk">${t.bookings.map(bk).join('')}</div><p class="foot">${t.updated_at?'Synced from Brian&#39;s planning sheet. Last updated '+esc(when(t.updated_at))+'. Send questions and changes to Brian.':esc(t.foot||'')}</p>`;
   $('roster').innerHTML=`<h1>Who's in</h1><p class="sub">Last login and total logins.</p><div class="bk">${d.roster.map(m=>`<div class="card" style="margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center"><span class="b"><span class="t">${esc(m.name)}</span></span>${m.login_count?`<span class="c" style="font-weight:700">${m.login_count} login${m.login_count==1?'':'s'}</span><span class="s" style="color:var(--muted);font-size:14px">Last: ${when(m.last_login)}</span>`:`<span class="p owe">Never logged in</span><span class="s" style="color:var(--muted);font-size:14px">Not yet</span>`}</div>`).join('')}</div>`;
   $('me').textContent='Signed in as '+d.name+'.';
   $('gate').hidden=true;$('app').hidden=false;tab(cur);
@@ -134,6 +136,62 @@ $('f').onsubmit=async e=>{
   }catch{$('err').textContent='No connection. Try again.'}
   $('go').disabled=false;
 };
+const plain=md=>md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'$1');
+const linksOf=md=>[...md.matchAll(/\[([^\]]+)\]\(((?:https?:\/\/|tel:)[^)\s]+)\)/g)].map(m=>[m[1],m[2]]);
+const icsText=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function fold(line){
+  const enc=new TextEncoder();let out='',cur='',n=0;
+  for(const ch of line){const b=enc.encode(ch).length;if(n+b>(out?74:75)){out+=(out?'\r\n ':'')+cur;cur='';n=0}cur+=ch;n+=b}
+  return out+(out?'\r\n ':'')+cur;
+}
+function offsetMin(ms,tz){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-ms)/60000;
+}
+function utcOf(iso,time,tz){
+  const [y,m,d]=iso.split('-').map(Number),[h,mi]=time.split(':').map(Number);
+  const guess=Date.UTC(y,m-1,d,h,mi);
+  let ms=guess-offsetMin(guess,tz)*60000;
+  ms=guess-offsetMin(ms,tz)*60000;
+  return ms;
+}
+const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+const dstr=iso=>iso.replace(/-/g,'');
+function nextDay(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)}
+function eventsFor(day,upd){
+  const md=[day.title,day.body||''].join('\n');
+  const ls=linksOf(md);
+  const addr=ls.map(l=>l[1]).filter(u=>u.includes('/maps/search/')).map(u=>{try{return new URL(u).searchParams.get('query')}catch{return null}}).find(Boolean)||'';
+  const desc=[plain(day.body||day.title)].concat(ls.filter(l=>/^https?:/.test(l[1])).map(l=>l[0]+': '+l[1])).join('\n').replace(/\n{3,}/g,'\n\n');
+  const out=[];const tm=day.timed;
+  const base=(uid,sum)=>({uid,sum,desc,loc:addr,upd});
+  if(!tm||!tm.replace)out.push({...base('day-'+day.iso,plain(day.title)),allDay:day.iso});
+  if(tm){const st=utcOf(day.iso,tm.time,tm.tz);out.push({...base(day.iso+'-'+tm.key,tm.summary||plain(day.title)),start:st,end:st+tm.mins*60000})}
+  return out;
+}
+function buildIcs(days,upd){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Costa Rica Trip//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Costa Rica trip'];
+  const now=stamp(Date.now()),seq=Math.floor(upd/60000),lm=stamp(upd);
+  for(const day of days)for(const e of eventsFor(day,upd)){
+    L.push('BEGIN:VEVENT','UID:'+e.uid+'@costa-rica-trip','DTSTAMP:'+now,'LAST-MODIFIED:'+lm,'SEQUENCE:'+seq);
+    if(e.allDay)L.push('DTSTART;VALUE=DATE:'+dstr(e.allDay),'DTEND;VALUE=DATE:'+dstr(nextDay(e.allDay)),'TRANSP:TRANSPARENT');
+    else L.push('DTSTART:'+stamp(e.start),'DTEND:'+stamp(e.end));
+    L.push('SUMMARY:'+icsText(e.sum));
+    if(e.loc)L.push('LOCATION:'+icsText(e.loc));
+    if(e.desc)L.push('DESCRIPTION:'+icsText(e.desc));
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function downloadIcs(which){
+  const t=lastTrip;if(!t)return;
+  const days=which==='all'?t.days:t.days.filter(d=>d.iso===which);
+  const blob=new Blob([buildIcs(days,Date.parse(t.updated_at)||Date.now())],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=which==='all'?'costa-rica-trip.ics':'costa-rica-'+which+'.ics';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.cal');if(b)downloadIcs(b.dataset.day)});
 function netOff(d){
   const n=$('net');n.textContent='Offline. Last updated '+when((d&&d.trip&&d.trip.updated_at)||(d&&d.savedAt)||Date.now())+'.';n.hidden=false;
 }
