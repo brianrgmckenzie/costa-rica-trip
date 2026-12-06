@@ -7,7 +7,7 @@ async function place(url) {
     const name = /\/maps\/place\/([^/@]+)/.exec(loc)?.[1];
     if (!name) return '';
     const ll = /!3d(-?[\d.]+)!4d(-?[\d.]+)/.exec(loc);
-    const label = decodeURIComponent(name.replace(/\+/g, ' '));
+    const label = decodeURIComponent(name.replace(/\+/g, ' ')).replace(/[\[\]()<>]/g, '').slice(0, 80);
     return ll ? `${label}, ${(+ll[1]).toFixed(4)}, ${(+ll[2]).toFixed(4)}` : label;
   } catch {
     return '';
