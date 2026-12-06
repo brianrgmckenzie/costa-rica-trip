@@ -1,5 +1,6 @@
 import { createSign } from 'node:crypto';
 import { parse } from './parse.mjs';
+import { addPlaces } from './enrich.mjs';
 
 const env = k => {
   const v = process.env[k];
@@ -30,11 +31,11 @@ const g = await fetch(
 );
 if (!g.ok) throw new Error(`Sheets ${g.status}`);
 
-const data = parse((await g.json()).sheets, {
+const data = await addPlaces(parse((await g.json()).sheets, {
   start: process.env.TRIP_START || '2026-12-23',
   end: process.env.TRIP_END || '2027-01-02',
   year: Number(process.env.TRIP_YEAR || 2026),
-});
+}));
 if (data.days.length < 8 || data.bookings.length < 5) {
   throw new Error(`Parsed too little (${data.days.length} days, ${data.bookings.length} bookings). Not publishing.`);
 }
