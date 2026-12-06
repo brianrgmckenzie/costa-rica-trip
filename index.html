@@ -37,6 +37,23 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 th{font:600 12px var(--font-b);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 tr:last-child td{border-bottom:0}
 td.r{font-weight:700;white-space:nowrap}
+.bk{display:grid;gap:10px}
+details.b{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.b summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 16px}
+details.b summary::-webkit-details-marker{display:none}
+details.b summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+details.b[open] summary{border-bottom:1px solid var(--line)}
+.b .t{font:800 18px var(--font-d)}
+.b .chev{display:inline-block;color:var(--accent);transition:transform .15s}
+details.b[open] .chev{transform:rotate(90deg)}
+.b .c{font-weight:700;text-align:right}
+.b .s{color:var(--muted);font-size:14px}
+.p{justify-self:end;border:1px solid var(--line);border-radius:20px;padding:1px 10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.p.owe{color:var(--hot);border-color:var(--hot)}
+.p.done{color:var(--accent);border-color:var(--accent)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:12px 16px}
+.dl dt{color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.dl dd{margin:0;overflow-wrap:anywhere}
 .foot{color:var(--muted);font-size:13px;margin-top:20px}
 </style>
 <div class="wrap">
@@ -71,20 +88,17 @@ Overnight at <a href="https://www.google.com/maps/search/?api=1&amp;query=Holida
   <article class="card"><div class="date">Sat Jan 2</div><h2>Home in Kelowna</h2></article>
 
   <h3>Bookings</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Item</th><th>Detail</th><th>Cost</th><th>Who paid</th><th>Owing</th></tr></thead>
-    <tbody>
-      <tr><td>Flights</td><td>Kelowna to Liberia, Dec 23 to Jan 1</td><td class="r"></td><td>Each</td><td class="r">None</td></tr>
-      <tr><td>Accommodation</td><td>La Fortuna, Dec 24 to 26</td><td class="r">$888.73, due Dec 15</td><td>McKenzies</td><td class="r">$444.37</td></tr>
-      <tr><td>Waterfall</td><td>Dec 25</td><td class="r">US$140</td><td>McKenzies</td><td class="r">$70.00</td></tr>
-      <tr><td>Data and voice</td><td>Dec 25</td><td class="r"></td><td>Each</td><td class="r">None</td></tr>
-      <tr><td>Accommodation</td><td><a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo</a>, Dec 26 to Jan 1</td><td class="r">$3,297.27 CAD, due Nov 18</td><td>McKenzies</td><td class="r">Done</td></tr>
-      <tr><td>eSIM</td><td><a href="https://cellulardata.ubigi.com/rates-and-coverage/costa-rica-data-plans/costa-rica-25gb-30-days/" target="_blank" rel="noopener noreferrer">Ubigi, 25 GB for 30 days</a></td><td class="r">US$29</td><td>Each</td><td class="r">None</td></tr>
-      <tr><td>Travel insurance</td><td>Covered</td><td class="r"></td><td>Each</td><td class="r">None</td></tr>
-      <tr><td>Rental car</td><td>1 driver listed. Cost for a 2nd or 3rd driver is open.<br>Reservation #: 2134862810<br>Rental office: +506 2242 7818</td><td class="r">$2,000</td><td>Goodmen</td><td class="r">$1,000</td></tr>
-      <tr><td>Fishing</td><td>Costa Tamarindo</td><td class="r">$593</td><td>Goodmen</td><td class="r">$119</td></tr>
-    </tbody>
-  </table></div>
+  <div class="bk">
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Flights</span><span class="c"></span><span class="s">Dec 23 to Jan 1</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Kelowna to Liberia, Dec 23 to Jan 1</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> La Fortuna stay</span><span class="c">$888.73</span><span class="s">Dec 24 to 26</span><span class="p owe">Owing $444.37</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 24 to 26, due Dec 15</dd><dt>Cost</dt><dd>$888.73</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>$444.37</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Waterfall</span><span class="c">US$140</span><span class="s">Dec 25</span><span class="p owe">Owing $70.00</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 25</dd><dt>Cost</dt><dd>US$140</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>$70.00</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Data and voice</span><span class="c"></span><span class="s">Dec 25</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 25</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Matapalo stay</span><span class="c">$3,297.27 CAD</span><span class="s">Dec 26 to Jan 1</span><span class="p done">Done</span></summary><dl class="dl"><dt>Detail</dt><dd><a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo listing</a>, Dec 26 to Jan 1, due Nov 18</dd><dt>Cost</dt><dd>$3,297.27 CAD</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>Done</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> eSIM</span><span class="c">US$29</span><span class="s">Ubigi</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd><a href="https://cellulardata.ubigi.com/rates-and-coverage/costa-rica-data-plans/costa-rica-25gb-30-days/" target="_blank" rel="noopener noreferrer">Ubigi, 25 GB for 30 days</a></dd><dt>Cost</dt><dd>US$29</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Travel insurance</span><span class="c"></span><span class="s">Covered</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Covered</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Rental car</span><span class="c">$2,000</span><span class="s">1 driver listed</span><span class="p owe">Owing $1,000</span></summary><dl class="dl"><dt>Detail</dt><dd>1 driver listed. Cost for a 2nd or 3rd driver is open.<br>Reservation #: 2134862810<br>Rental office: +506 2242 7818</dd><dt>Cost</dt><dd>$2,000</dd><dt>Who paid</dt><dd>Goodmen</dd><dt>Owing</dt><dd>$1,000</dd></dl></details>
+    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Fishing</span><span class="c">$593</span><span class="s">Costa Tamarindo</span><span class="p owe">Owing $119</span></summary><dl class="dl"><dt>Detail</dt><dd>Costa Tamarindo</dd><dt>Cost</dt><dd>$593</dd><dt>Who paid</dt><dd>Goodmen</dd><dt>Owing</dt><dd>$119</dd></dl></details>
+  </div>
   <p class="foot">Snapshot from Brian's planning sheet, Dec 6. Send questions and changes to Brian.</p>
 </div>
 </body>
