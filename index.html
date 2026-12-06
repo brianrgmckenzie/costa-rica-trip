@@ -157,7 +157,7 @@ const tok=()=>localStorage.getItem('trip_token');
 async function loadPhotos(){
   try{
     const r=await rpc('photos_list',{p_token:tok()});
-    if(r){photos=r;idb('readwrite',s=>s.put(r,'photos')).catch(()=>{})}
+    if(r){photos=r.filter(x=>/^[A-Za-z0-9+/]+=*$/.test(x.thumb));idb('readwrite',s=>s.put(photos,'photos')).catch(()=>{})}
   }catch{photos=await idb('readonly',s=>s.get('photos')).catch(()=>null)||photos}
 }
 const jpg=(src,max,q)=>new Promise((res,rej)=>{

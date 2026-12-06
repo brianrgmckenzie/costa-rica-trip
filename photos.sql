@@ -17,7 +17,9 @@ revoke all on photos from anon, authenticated;
 
 create function session_name(p_token text) returns text
 language sql security definer set search_path = public, extensions as $$
-  select name from sessions where token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex')
+  select name from sessions
+  where token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex')
+    and now() <= '2027-01-10'::timestamptz
 $$;
 revoke all on function session_name(text) from public, anon, authenticated;
 
@@ -44,6 +46,7 @@ begin
   if who is null or not (select can_upload from members where name = who) then
     raise exception 'denied';
   end if;
+  if p_thumb !~ '^[A-Za-z0-9+/]+=*$' or p_full !~ '^[A-Za-z0-9+/]+=*$' then raise exception 'bad image'; end if;
   if length(p_thumb) > 150000 or length(p_full) > 1500000 then raise exception 'too large'; end if;
   if (select count(*) from photos where owner = who) >= 200 then raise exception 'limit'; end if;
   insert into photos (owner, taken_at, lat, lng, note, thumb, full_img)
