@@ -1,6 +1,7 @@
 import { createSign } from 'node:crypto';
 import { parse } from './parse.mjs';
 import { addPlaces } from './enrich.mjs';
+import { derivePlaces } from './places.mjs';
 
 const env = k => {
   const v = process.env[k];
@@ -38,6 +39,12 @@ const data = await addPlaces(parse((await g.json()).sheets, {
 }));
 if (data.days.length < 8 || data.bookings.length < 5) {
   throw new Error(`Parsed too little (${data.days.length} days, ${data.bookings.length} bookings). Not publishing.`);
+}
+
+try {
+  data.places_auto = await derivePlaces(data.days);
+} catch (e) {
+  console.warn(`Places skipped, keeping previous: ${e.message}`);
 }
 
 const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/sync_trip`, {
