@@ -2,3 +2,4 @@ data.private.json
 seed.sql
 .claude/
 add-jason.sql
+places-manual.sql
