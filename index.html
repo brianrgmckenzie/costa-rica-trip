@@ -162,7 +162,8 @@ function eventsFor(day,upd){
   const md=[day.title,day.body||''].join('\n');
   const ls=linksOf(md);
   const addr=ls.map(l=>l[1]).filter(u=>u.includes('/maps/search/')).map(u=>{try{return new URL(u).searchParams.get('query')}catch{return null}}).find(Boolean)||'';
-  const desc=[plain(day.body||day.title)].concat(ls.filter(l=>/^https?:/.test(l[1])).map(l=>l[0]+': '+l[1])).join('\n').replace(/\n{3,}/g,'\n\n');
+  const lk=x=>x.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>u.includes('/maps/search/')?t:t+' ('+u+')');
+  const desc=lk([day.title.includes('](')||!day.body?day.title:'',day.body||''].filter(Boolean).join('\n\n')).replace(/\n{3,}/g,'\n\n');
   const out=[];const tm=day.timed;
   const base=(uid,sum)=>({uid,sum,desc,loc:addr,upd});
   if(!tm||!tm.replace)out.push({...base('day-'+day.iso,plain(day.title)),allDay:day.iso});
