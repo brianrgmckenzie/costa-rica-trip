@@ -55,54 +55,85 @@ details.b[open] .chev{transform:rotate(90deg)}
 .dl dt{color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .dl dd{margin:0;overflow-wrap:anywhere}
 .foot{color:var(--muted);font-size:13px;margin-top:20px}
+.gate{max-width:360px;margin:18vh auto 0;padding:0 16px}
+.gate form{display:grid;gap:10px;margin-top:16px}
+.gate input,.gate button{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.gate button{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;cursor:pointer}
+.gate input:focus-visible,.gate button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:0 0 18px}
+.tabs button{font:600 15px var(--font-b);padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.tabs button:focus-visible,.out:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.out{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0;margin-left:8px}
+.gate select{appearance:none}
+.err{color:var(--hot);min-height:1.5em;margin:0}
+[hidden]{display:none!important}
 </style>
-<div class="wrap">
+<div class="gate" id="gate" hidden>
   <h1>Costa Rica Trip Board</h1>
-  <p class="sub">Dec 23 to Jan 2. Colleen, Miles, Cathryn, Blair, Gavin, Gareth, Brian.</p>
-  <ul class="stops" aria-label="Where we stay">
-    <li>La Fortuna, Dec 24 to 26</li>
-    <li>Matapalo, Dec 26 to Jan 1</li>
-    <li>Tamarindo, New Year's Eve</li>
-  </ul>
-
-  <h3>Itinerary</h3>
-  <article class="card"><div class="date">Wed Dec 23</div><h2>Fly out of Kelowna</h2><p>Leave Kelowna (7:35pm) via Vancouver and Toronto. No checked bags, guys!</p></article>
-  <article class="card"><div class="date">Thu Dec 24</div><h2>Land in Liberia, drive to La Fortuna</h2><p>Arrive in <a href="https://www.google.com/maps/search/?api=1&amp;query=Daniel+Oduber+Quiros+International+Airport+Liberia+Costa+Rica" target="_blank" rel="noopener noreferrer">Liberia</a>. Drive to La Fortuna at noon.
-Get food and staples on the way.
-
-<a href="https://www.google.com/maps/search/?api=1&amp;query=F9J8%2B7M2+La+Fortuna+Costa+Rica" target="_blank" rel="noopener noreferrer">F9J8+7M2, C. 444, Provincia de Alajuela, La Fortuna, Costa Rica</a></p></article>
-  <article class="card"><div class="date">Fri Dec 25</div><h2>La Fortuna</h2><p><a href="https://maps.app.goo.gl/Gy97RDCW8rZSTg73A" target="_blank" rel="noopener noreferrer">Waterfall</a>
-<a href="https://maps.app.goo.gl/fYp1KSrWm8ATTbCXA" target="_blank" rel="noopener noreferrer">Arenal hike</a>
-<a href="https://book.peek.com/bp/b4164e43-d9e0-4304-8f7d-9cb832851d06/b_a8v5yga;s=0653b4d51859b124" target="_blank" rel="noopener noreferrer">Night walk</a> (8pm)</p></article>
-  <article class="card"><div class="date">Sat Dec 26</div><h2>La Fortuna to Matapalo</h2><p>Eat at home. Leave La Fortuna by 11.
-4 hour drive, with a stop along the way.
-Arrive in <a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo</a> before dinner, get settled and check out the beach.</p></article>
-  <article class="card"><div class="date">Sun Dec 27</div><h2>Surf and beach</h2></article>
-  <article class="card"><div class="date">Mon Dec 28</div><h2>Mangrove tour?</h2><p>Still open. Tell Brian if you are in or out.</p></article>
-  <article class="card"><div class="date">Tue Dec 29</div><h2>Surf and beach</h2></article>
-  <article class="card"><div class="date">Wed Dec 30</div><h2>Surf and beach</h2></article>
-  <article class="card big"><div class="date">Thu Dec 31</div><h2>Fishing, then New Year's Eve in Tamarindo</h2><p><a href="https://fishingbooker.com/charters/view/33865" target="_blank" rel="noopener noreferrer">Fishing at 6am (half day)</a>
-New Year's Eve in <a href="https://www.google.com/maps/search/?api=1&amp;query=Tamarindo+Costa+Rica" target="_blank" rel="noopener noreferrer">Tamarindo</a>!!!!!</p></article>
-  <article class="card"><div class="date">Fri Jan 1</div><h2>Fly home via Toronto</h2><p>Leave Liberia around 3.
-Overnight at <a href="https://www.google.com/maps/search/?api=1&amp;query=Holiday+Inn+Express+5599+Ambler+Dr+Mississauga+ON+L4W+3Z1" target="_blank" rel="noopener noreferrer">Holiday Inn Express &amp; YYZ, 5599 Ambler Dr, Mississauga, ON, L4W 3Z1</a></p></article>
-  <article class="card"><div class="date">Sat Jan 2</div><h2>Home in Kelowna</h2></article>
-
-  <h3>Bookings</h3>
-  <div class="bk">
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> WhatsApp</span><span class="c"></span><span class="s">Everyone install</span><span class="p">Trip chat</span></summary><dl class="dl"><dt>Detail</dt><dd>Everyone install WhatsApp before you fly: <a href="https://apps.apple.com/us/app/whatsapp/id310633997" target="_blank" rel="noopener noreferrer">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.whatsapp" target="_blank" rel="noopener noreferrer">Android</a></dd></dl></details>
-    <details class="b" open><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Who owes who</span><span class="c">$383.93</span><span class="s">McKenzies owe Goodmen, net</span><span class="p owe">Open</span></summary><dl class="dl"><dt>Goodmen owe McKenzies</dt><dd>$749.74<br>La Fortuna stay $444.37, Waterfall $70.00, Toronto stay $235.37</dd><dt>McKenzies owe Goodmen</dt><dd>$1,134.00<br>Rental car $1,015, Fishing $119</dd><dt>Net</dt><dd>McKenzies owe Goodmen $383.93</dd><dt>Not counted</dt><dd>Matapalo stay (marked Done). Items each person pays for themselves.</dd><dt>Note</dt><dd>The net is the sheet's own figure, which uses unrounded amounts, so it is about 33 cents off the rounded lines above. Currencies are not converted, and the Waterfall is in USD.</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Flights</span><span class="c"></span><span class="s">Dec 23 to Jan 1</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Kelowna to Liberia, Dec 23 to Jan 1</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> La Fortuna stay</span><span class="c">$888.73</span><span class="s">Dec 24 to 26</span><span class="p owe">Owing $444.37</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 24 to 26, due Dec 15</dd><dt>Cost</dt><dd>$888.73</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>$444.37</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Waterfall</span><span class="c">US$140</span><span class="s">Dec 25</span><span class="p owe">Owing $70.00</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 25</dd><dt>Cost</dt><dd>US$140</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>$70.00</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Data and voice</span><span class="c"></span><span class="s">Dec 25</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Dec 25</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Matapalo stay</span><span class="c">$3,297.27 CAD</span><span class="s">Dec 26 to Jan 1</span><span class="p done">Done</span></summary><dl class="dl"><dt>Detail</dt><dd><a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo listing</a>, Dec 26 to Jan 1, due Nov 18</dd><dt>Cost</dt><dd>$3,297.27 CAD</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>Done</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> eSIM</span><span class="c">US$29</span><span class="s">Ubigi</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd><a href="https://cellulardata.ubigi.com/rates-and-coverage/costa-rica-data-plans/costa-rica-25gb-30-days/" target="_blank" rel="noopener noreferrer">Ubigi, 25 GB for 30 days</a></dd><dt>Cost</dt><dd>US$29</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Travel insurance</span><span class="c"></span><span class="s">Covered</span><span class="p">No balance</span></summary><dl class="dl"><dt>Detail</dt><dd>Covered</dd><dt>Who paid</dt><dd>Each</dd><dt>Owing</dt><dd>None</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Rental car</span><span class="c">$2,030</span><span class="s">1 driver listed</span><span class="p owe">Owing $1,015</span></summary><dl class="dl"><dt>Detail</dt><dd>1 driver listed. Cost for a 2nd or 3rd driver is open.<br>Reservation #: 2134862810<br>Rental office: +506 2242 7818</dd><dt>Cost</dt><dd>$2,030</dd><dt>Who paid</dt><dd>Goodmen</dd><dt>Owing</dt><dd>$1,015</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Fishing</span><span class="c">$593</span><span class="s">Costa Tamarindo</span><span class="p owe">Owing $119</span></summary><dl class="dl"><dt>Detail</dt><dd>Costa Tamarindo</dd><dt>Cost</dt><dd>$593</dd><dt>Who paid</dt><dd>Goodmen</dd><dt>Owing</dt><dd>$119</dd></dl></details>
-    <details class="b"><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> Toronto stay</span><span class="c">$471</span><span class="s">Jan 1 to Jan 2</span><span class="p owe">Owing $235.37</span></summary><dl class="dl"><dt>Detail</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Holiday+Inn+Express+5599+Ambler+Dr+Mississauga+ON+L4W+3Z1" target="_blank" rel="noopener noreferrer">Holiday Inn Express &amp; YYZ</a>, Jan 1 to Jan 2<br>Expedia itinerary: 73568080459291</dd><dt>Cost</dt><dd>$471</dd><dt>Who paid</dt><dd>McKenzies</dd><dt>Owing</dt><dd>$235.37</dd></dl></details>
-  </div>
-  <p class="foot">Snapshot from Brian's planning sheet, Dec 6. Send questions and changes to Brian.</p>
+  <form id="f"><select id="who" aria-label="Your name" required><option value="">Pick your name</option><option>Brian</option><option>Colleen</option><option>Miles</option><option>Cathryn</option><option>Blair</option><option>Gavin</option><option>Gareth</option></select><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Passcode" aria-label="Passcode" required><button id="go">Open</button><p class="err" id="err" role="alert"></p></form>
 </div>
+<div class="wrap" id="app" hidden>
+  <div class="tabs" role="tablist"><button role="tab" id="t-trip" aria-selected="true">Trip</button><button role="tab" id="t-who" aria-selected="false">Who's in</button></div>
+  <div id="trip"></div>
+  <div id="roster" hidden></div>
+  <p class="foot"><span id="me"></span><button class="out" id="out">Sign out</button></p>
+</div>
+<script>
+const URL_='https://YOUR-PROJECT.supabase.co',KEY='YOUR-ANON-KEY';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+const br=s=>fmt(s).replace(/\n/g,'<br>');
+const rpc=async(fn,body)=>{
+  const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+};
+const when=t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function render(d){
+  const day=x=>`<article class="card${x.big?' big':''}"><div class="date">${esc(x.date)}</div><h2>${esc(x.title)}</h2>${x.body?`<p>${fmt(x.body)}</p>`:''}</article>`;
+  const bk=x=>`<details class="b"${x.open?' open':''}><summary><span class="t"><span class="chev" aria-hidden="true">&#9656;</span> ${esc(x.title)}</span><span class="c">${esc(x.cost)}</span><span class="s">${esc(x.sub)}</span><span class="p ${x.pillClass||''}">${esc(x.pill)}</span></summary><dl class="dl">${x.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${br(r[1])}</dd>`).join('')}</dl></details>`;
+  const t=d.trip;
+  $('trip').innerHTML=`<h1>${esc(t.title)}</h1><p class="sub">${esc(t.sub)}</p><ul class="stops" aria-label="Where we stay">${t.stops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Itinerary</h3>${t.days.map(day).join('')}<h3>Bookings</h3><div class="bk">${t.bookings.map(bk).join('')}</div><p class="foot">${esc(t.foot)}</p>`;
+  $('roster').innerHTML=`<h1>Who's in</h1><p class="sub">Last login and total logins.</p><div class="bk">${d.roster.map(m=>`<div class="card" style="margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center"><span class="b"><span class="t">${esc(m.name)}</span></span>${m.login_count?`<span class="c" style="font-weight:700">${m.login_count} login${m.login_count==1?'':'s'}</span><span class="s" style="color:var(--muted);font-size:14px">Last: ${when(m.last_login)}</span>`:`<span class="p owe">Never logged in</span><span class="s" style="color:var(--muted);font-size:14px">Not yet</span>`}</div>`).join('')}</div>`;
+  $('me').textContent='Signed in as '+d.name+'.';
+  $('gate').hidden=true;$('app').hidden=false;tab('trip');
+}
+function tab(n){
+  $('trip').hidden=n!=='trip';$('roster').hidden=n!=='who';
+  $('t-trip').setAttribute('aria-selected',n==='trip');$('t-who').setAttribute('aria-selected',n==='who');
+}
+$('t-trip').onclick=()=>tab('trip');$('t-who').onclick=()=>tab('who');
+function lock(msg){
+  localStorage.removeItem('trip_token');localStorage.removeItem('trip_cache');
+  $('app').hidden=true;$('gate').hidden=false;$('err').textContent=msg||'';
+}
+$('out').onclick=async()=>{
+  const tk=localStorage.getItem('trip_token');lock();
+  try{await rpc('logout',{p_token:tk})}catch{}
+};
+$('f').onsubmit=async e=>{
+  e.preventDefault();$('err').textContent='';$('go').disabled=true;
+  try{
+    const r=await rpc('login',{p_name:$('who').value,p_code:$('code').value});
+    if(r.error==='locked')$('err').textContent='Too many tries. Locked until '+new Date(r.until).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
+    else if(r.error==='closed')$('err').textContent='This page has closed.';
+    else if(r.error)$('err').textContent='Wrong name or passcode.';
+    else{localStorage.setItem('trip_token',r.token);localStorage.setItem('trip_cache',JSON.stringify(r));$('code').value='';render(r)}
+  }catch{$('err').textContent='No connection. Try again.'}
+  $('go').disabled=false;
+};
+(async()=>{
+  const tk=localStorage.getItem('trip_token'),cached=localStorage.getItem('trip_cache');
+  if(!tk)return lock();
+  if(cached)render(JSON.parse(cached));
+  try{
+    const r=await rpc('resume',{p_token:tk});
+    if(!r)return lock('Session expired. Sign in again.');
+    localStorage.setItem('trip_cache',JSON.stringify(r));render(r);
+  }catch{if(!cached)lock('No connection. Try again.')}
+})();
+</script>
 </body>
 </html>
