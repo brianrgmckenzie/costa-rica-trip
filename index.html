@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Costa Rica Trip Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, a day card per date, bookings table at the bottom. */
+:root{--bg:#eef4f2;--card:#ffffff;--ink:#0f2a2e;--muted:#5b7276;--line:#d5e2df;--accent:#0b7a75;--hot:#d9480f;--font-d:'Bricolage Grotesque','Trebuchet MS',sans-serif;--font-b:'DM Sans',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1819;--card:#142527;--ink:#e6f1ef;--muted:#92acaa;--line:#25403f;--accent:#3ec1b8;--hot:#ff9a66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1819;--card:#142527;--ink:#e6f1ef;--muted:#92acaa;--line:#25403f;--accent:#3ec1b8;--hot:#ff9a66;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:680px;margin:0 auto;padding:24px 16px 72px}
+h1{font:800 clamp(30px,7vw,44px)/1.05 var(--font-d);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 20px}
+h3{font:800 20px var(--font-d);margin:28px 0 10px}
+.stops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.stops li{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.date{font:600 13px var(--font-b);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.card h2{font:800 21px/1.15 var(--font-d);margin:2px 0 6px}
+.card p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.card.big{border-left:5px solid var(--hot)}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--font-b);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.r{font-weight:700;white-space:nowrap}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+</style>
+<div class="wrap">
+  <h1>Costa Rica Trip Board</h1>
+  <p class="sub">Dec 23 to Jan 2. Colleen, Miles, Cathryn, Blair, Gavin, Gareth, Brian.</p>
+  <ul class="stops" aria-label="Where we stay">
+    <li>La Fortuna, Dec 24 to 26</li>
+    <li>Matapalo, Dec 26 to Jan 1</li>
+    <li>Tamarindo, New Year's Eve</li>
+  </ul>
+
+  <h3>Itinerary</h3>
+  <article class="card"><div class="date">Wed Dec 23</div><h2>Fly out of Kelowna</h2><p>Leave Kelowna (7:35pm) via Vancouver and Toronto. No checked bags, guys!</p></article>
+  <article class="card"><div class="date">Thu Dec 24</div><h2>Land in Liberia, drive to La Fortuna</h2><p>Arrive in <a href="https://www.google.com/maps/search/?api=1&amp;query=Daniel+Oduber+Quiros+International+Airport+Liberia+Costa+Rica" target="_blank" rel="noopener noreferrer">Liberia</a>. Drive to La Fortuna at noon.
+Get food and staples on the way.
+
+<a href="https://www.google.com/maps/search/?api=1&amp;query=F9J8%2B7M2+La+Fortuna+Costa+Rica" target="_blank" rel="noopener noreferrer">F9J8+7M2, C. 444, Provincia de Alajuela, La Fortuna, Costa Rica</a></p></article>
+  <article class="card"><div class="date">Fri Dec 25</div><h2>La Fortuna</h2><p><a href="https://maps.app.goo.gl/Gy97RDCW8rZSTg73A" target="_blank" rel="noopener noreferrer">Waterfall</a>
+<a href="https://maps.app.goo.gl/fYp1KSrWm8ATTbCXA" target="_blank" rel="noopener noreferrer">Arenal hike</a>
+Night walk</p></article>
+  <article class="card"><div class="date">Sat Dec 26</div><h2>La Fortuna to Matapalo</h2><p>Eat at home. Leave La Fortuna by 11.
+4 hour drive, with a stop along the way.
+Arrive in <a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo</a> before dinner, get settled and check out the beach.</p></article>
+  <article class="card"><div class="date">Sun Dec 27</div><h2>Surf and beach</h2></article>
+  <article class="card"><div class="date">Mon Dec 28</div><h2>Mangrove tour?</h2><p>Still open. Tell Brian if you are in or out.</p></article>
+  <article class="card"><div class="date">Tue Dec 29</div><h2>Surf and beach</h2></article>
+  <article class="card"><div class="date">Wed Dec 30</div><h2>Surf and beach</h2></article>
+  <article class="card big"><div class="date">Thu Dec 31</div><h2>Fishing, then New Year's Eve in Tamarindo</h2><p><a href="https://fishingbooker.com/charters/view/33865" target="_blank" rel="noopener noreferrer">Fishing at 6am (half day)</a>
+New Year's Eve in <a href="https://www.google.com/maps/search/?api=1&amp;query=Tamarindo+Costa+Rica" target="_blank" rel="noopener noreferrer">Tamarindo</a>!!!!!</p></article>
+  <article class="card"><div class="date">Fri Jan 1</div><h2>Fly home via Toronto</h2><p>Leave Liberia around 3.
+Overnight at <a href="https://www.google.com/maps/search/?api=1&amp;query=Holiday+Inn+Express+5599+Ambler+Dr+Mississauga+ON+L4W+3Z1" target="_blank" rel="noopener noreferrer">Holiday Inn Express &amp; YYZ, 5599 Ambler Dr, Mississauga, ON, L4W 3Z1</a></p></article>
+  <article class="card"><div class="date">Sat Jan 2</div><h2>Home in Kelowna</h2></article>
+
+  <h3>Bookings</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Detail</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Flights</td><td>Kelowna to Liberia, Dec 23 to Jan 1</td><td class="r"></td></tr>
+      <tr><td>Accommodation</td><td>La Fortuna, Dec 24 to 26</td><td class="r">$888.73, due Dec 15</td></tr>
+      <tr><td>Accommodation</td><td><a href="https://www.airbnb.ca/rooms/1734295024156015415" target="_blank" rel="noopener noreferrer">Matapalo</a>, Dec 26 to Jan 1</td><td class="r">$3,297.27 CAD, due Nov 18</td></tr>
+      <tr><td>Data and voice</td><td>Pre-buy before you fly</td><td class="r"></td></tr>
+      <tr><td>eSIM</td><td><a href="https://cellulardata.ubigi.com/rates-and-coverage/costa-rica-data-plans/costa-rica-25gb-30-days/" target="_blank" rel="noopener noreferrer">Ubigi, 25 GB for 30 days</a></td><td class="r">US$29</td></tr>
+      <tr><td>Ocean temperature</td><td><a href="https://aqualink.org/sites/1091" target="_blank" rel="noopener noreferrer">Live reading on Aqualink</a></td><td class="r"></td></tr>
+      <tr><td>Travel insurance</td><td>Covered</td><td class="r"></td></tr>
+      <tr><td>Rental car</td><td>1 driver listed. Cost for a 2nd or 3rd driver is open.<br>Reservation #: 2134862810<br>Rental office: +506 2242 7818</td><td class="r">$2,000</td></tr>
+    </tbody>
+  </table></div>
+  <p class="foot">Snapshot from Brian's planning sheet, Dec 5. Send questions and changes to Brian.</p>
+</div>
+</body>
+</html>
