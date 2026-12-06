@@ -80,13 +80,13 @@ details.b[open] .chev{transform:rotate(90deg)}
   <p class="foot"><span id="me"></span><button class="out" id="out">Sign out</button></p>
 </div>
 <script>
-const URL_='https://YOUR-PROJECT.supabase.co',KEY='YOUR-ANON-KEY';
+const URL_='https://mdhbnqaallsxxdonmrsd.supabase.co',KEY='sb_publishable_WGJpknVol6469o1azhwNpw_-M_SSL2K';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 const br=s=>fmt(s).replace(/\n/g,'<br>');
 const rpc=async(fn,body)=>{
-  const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
   return r.json();
 };
