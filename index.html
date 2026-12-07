@@ -216,7 +216,7 @@ async function openPhoto(id){
 }
 window.openPhoto=openPhoto;
 const LEAF='https://unpkg.com/leaflet@1.9.4/dist/';
-function leaflet(){
+function loadLeaflet(){
   if(window.L)return Promise.resolve();
   return new Promise((res,rej)=>{
     const c=document.createElement('link');c.rel='stylesheet';c.href=LEAF+'leaflet.css';c.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';c.crossOrigin='';document.head.appendChild(c);
@@ -226,7 +226,7 @@ function leaflet(){
 function placesOf(t){return [...(t.places_auto||[]),...(t.places_manual||[])].filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).sort((a,b)=>a.iso.localeCompare(b.iso))}
 async function drawMap(){
   const t=lastTrip;if(!t)return;
-  try{await leaflet()}catch{$('mapmsg').textContent='The map needs a connection the first time you open it.';return}
+  try{await loadLeaflet()}catch{$('mapmsg').textContent='The map needs a connection the first time you open it.';return}
   $('mapmsg').textContent='';
   if(!map){
     map=L.map('map');
