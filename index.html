@@ -194,7 +194,7 @@ async function addPhotos(files){
     msg.textContent=`Uploading ${ok+1} of ${files.length}...`;
     try{
       let gps=null,taken=null;
-      try{gps=await window.exifr.gps(f);const o=await window.exifr.parse(f,['DateTimeOriginal']);taken=o&&o.DateTimeOriginal?new Date(o.DateTimeOriginal).toISOString():null}catch{}
+      try{gps=await window.exifr.gps(f);const o=await window.exifr.parse(f);taken=o&&o.DateTimeOriginal?new Date(o.DateTimeOriginal).toISOString():null}catch{}
       const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
       const full=await b64(await jpg(bmp,1600,.8)),thumb=await b64(await jpg(bmp,320,.7));
       await rpc('photo_add',{p_token:tok(),p_taken:taken,p_lat:gps?gps.latitude:null,p_lng:gps?gps.longitude:null,p_note:'',p_thumb:thumb,p_full:full});
