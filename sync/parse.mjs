@@ -109,10 +109,15 @@ const num = s => {
 export function parseNotes(rows) {
   const items = [];
   let net = null;
+  let contest = null;
   for (let i = 1; i < rows.length; i++) {
     const c = rows[i].values ?? [];
     if (/currently owe/i.test(fv(c[4]))) { net = num(fv(c[5])); continue; }
-    if (!fv(c[0])) continue;
+    const name = fv(c[0]);
+    if (!name) continue;
+    if (/^photo competition$/i.test(name)) { contest = { intro: fv(c[1]), cats: [], rules: [] }; continue; }
+    if (contest && /^best /i.test(name)) { contest.cats.push([name, fv(c[1])]); continue; }
+    if (contest && /^rule \d+/i.test(name)) { contest.rules.push([name, fv(c[1])]); continue; }
     items.push(c);
   }
   const bookings = [];
@@ -189,14 +194,25 @@ export function parseNotes(rows) {
     ],
   };
   bookings.splice(facts[0]?.paid === 'na' ? 1 : 0, 0, owes);
-  return bookings;
+  const contestCard = contest && contest.cats.length
+    ? {
+        title: 'Photo competition',
+        cost: '',
+        sub: `${contest.cats.length} categories`,
+        pill: 'Vote at the end',
+        rows: [['The game', contest.intro], ...contest.cats, ...contest.rules].filter(r => r[1]),
+      }
+    : null;
+  return { bookings, contest: contestCard };
 }
 
 export function parse(sheets, opts) {
   const get = t => sheets.find(s => s.properties.title === t)?.data?.[0]?.rowData ?? [];
+  const notes = parseNotes(get('Notes'));
   return {
     days: parseCalendar(get('Calendar'), opts),
-    bookings: parseNotes(get('Notes')),
+    bookings: notes.bookings,
+    ...(notes.contest && { contest: notes.contest }),
     updated_at: new Date().toISOString(),
   };
 }
