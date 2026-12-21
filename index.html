@@ -89,6 +89,15 @@ details.b[open] .chev{transform:rotate(90deg)}
 .out{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0;margin-left:8px}
 #net{background:var(--card);border:1px solid var(--hot);color:var(--hot);border-radius:12px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 #wx{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card))}
+.fc{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 6px;margin:0 -4px;scroll-snap-type:x proximity}
+.fd{flex:0 0 66px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.fd .fw{font:700 10px var(--font-b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fd .fn{font:800 18px/1.1 var(--font-d)}
+.fd .fi{font-size:22px;line-height:1.5}
+.fd b{font:800 16px var(--font-d)}
+.fd .fl{color:var(--muted)}
+.fd .fp{margin-top:3px;font:700 11px var(--font-b);color:var(--accent)}
+.fd .fp.hi{color:var(--hot)}
 .cal{font:700 13px var(--font-b);margin-top:12px;padding:7px 14px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;transition:background .15s}
 .cal:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .cal:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -185,21 +194,37 @@ $('f').onsubmit=async e=>{
 };
 let map,ctl,itin,wx=null;
 const WMO={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Light showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+const WI=c=>c<=1?'\u2600\uFE0F':c===2?'\u26C5':c===3?'\u2601\uFE0F':c<=48?'\uD83C\uDF2B\uFE0F':c<=57?'\uD83C\uDF26\uFE0F':c<=67?'\uD83C\uDF27\uFE0F':c>=95?'\u26C8\uFE0F':'\uD83C\uDF26\uFE0F';
 function paintWx(){
   const el=$('wx');if(!el||!wx||!wx.rows.length){if(el)el.hidden=true;return}
-  el.innerHTML=`<div class="date">Weather now</div>${wx.rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><b>${esc(r.town)}</b><span>${Math.round(r.t)}&deg;C &middot; ${esc(WMO[r.code]||'')}${r.rain>0?' &middot; '+r.rain+' mm':''} &middot; wind ${Math.round(r.wind)} km/h</span></div>`).join('')}<div class="sub" style="font-size:13px;margin:4px 0 0">Updated ${esc(new Date(wx.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}. Data: Open-Meteo.</div>`;
+  const strip=r=>!r.days||!r.days.length?'':`<div class="date" style="margin-top:16px">${esc(r.town)} forecast${r.span?' &middot; '+esc(r.span):''}</div><div class="fc" role="list">${r.days.map(d=>{const dt=new Date(d.iso+'T12:00:00');return `<div class="fd" role="listitem" title="${esc(WMO[d.code]||'')}"><span class="fw">${esc(dt.toLocaleDateString('en',{weekday:'short'}))}</span><span class="fn">${dt.getDate()}</span><span class="fi" aria-hidden="true">${WI(d.code)}</span><b>${Math.round(d.hi)}&deg;</b><span class="fl">${Math.round(d.lo)}&deg;</span><span class="fp${d.pop>=60?' hi':''}">${Math.round(d.pop)}%</span></div>`}).join('')}</div>`;
+  el.innerHTML=`<div class="date">Weather now</div>${wx.rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><b>${esc(r.town)}</b><span>${Math.round(r.t)}&deg;C &middot; ${esc(WMO[r.code]||'')}${r.rain>0?' &middot; '+r.rain+' mm':''} &middot; wind ${Math.round(r.wind)} km/h</span></div>`).join('')}${wx.rows.map(strip).join('')}<div class="sub" style="font-size:13px;margin:8px 0 0">Highs and lows in &deg;C, with chance of rain. Updated ${esc(new Date(wx.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}. Data: Open-Meteo.</div>`;
   el.hidden=false;
 }
+// Which dates we are in each town: parse "Town, Dec 24 to 26", else days whose text mentions the town, else the whole trip.
+function stayDays(t,stop,town){
+  const all=(t.days||[]).map(d=>d.iso).filter(Boolean).sort();if(!all.length)return all;
+  const y0=+all[0].slice(0,4),M={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  const m=stop.match(/(\w{3})\w*\s+(\d{1,2})\s+to\s+(?:(\w{3})\w*\s+)?(\d{1,2})/i);
+  const iso=(mo,d)=>{const n=M[mo.toLowerCase()];if(!n)return null;const y=n<+all[0].slice(5,7)?y0+1:y0;return `${y}-${String(n).padStart(2,'0')}-${String(d).padStart(2,'0')}`};
+  if(m){const a=iso(m[1],m[2]),b=iso(m[3]||m[1],m[4]);if(a&&b){const r=[];for(let d=new Date(a+'T12:00:00Z');d<=new Date(b+'T12:00:00Z');d=new Date(+d+864e5))r.push(d.toISOString().slice(0,10));return r}}
+  const hit=(t.days||[]).filter(d=>d.iso&&(String(d.title||'')+' '+String(d.body||'')).toLowerCase().includes(town.toLowerCase())).map(d=>d.iso);
+  return hit.length?hit:all;
+}
 async function loadWeather(t){
-  const st=t.stops.map(x=>x.split(',')[0].trim()).map(town=>({town,p:placesOf(t).find(p=>p.name.toLowerCase().includes(town.toLowerCase()))})).filter(x=>x.p);
+  const st=t.stops.map(x=>({stop:x,town:x.split(',')[0].trim()})).map(o=>({...o,p:placesOf(t).find(p=>p.name.toLowerCase().includes(o.town.toLowerCase()))})).filter(x=>x.p);
   if(!st.length)return;
   try{
     if(!navigator.onLine)throw 0;
-    const q=new URLSearchParams({latitude:st.map(x=>x.p.lat.toFixed(3)).join(','),longitude:st.map(x=>x.p.lng.toFixed(3)).join(','),current:'temperature_2m,weather_code,wind_speed_10m,precipitation',timezone:'auto'});
+    const q=new URLSearchParams({latitude:st.map(x=>x.p.lat.toFixed(3)).join(','),longitude:st.map(x=>x.p.lng.toFixed(3)).join(','),current:'temperature_2m,weather_code,wind_speed_10m,precipitation',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',forecast_days:'16',timezone:'auto'});
     const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q);
     if(!r.ok)throw 0;
     let j=await r.json();if(!Array.isArray(j))j=[j];
-    wx={at:Date.now(),rows:st.map((x,i)=>({town:x.town,t:j[i].current.temperature_2m,code:j[i].current.weather_code,wind:j[i].current.wind_speed_10m,rain:j[i].current.precipitation}))};
+    wx={at:Date.now(),rows:st.map((x,i)=>{
+      const dy=j[i].daily||{},tm=dy.time||[],want=new Set(stayDays(t,x.stop,x.town));
+      const days=tm.map((iso,k)=>({iso,hi:dy.temperature_2m_max[k],lo:dy.temperature_2m_min[k],code:dy.weather_code[k],pop:dy.precipitation_probability_max[k]??0})).filter(d=>want.has(d.iso)&&Number.isFinite(d.hi)&&Number.isFinite(d.lo));
+      const f=d=>new Date(d.iso+'T12:00:00').toLocaleDateString('en',{month:'short',day:'numeric'});
+      return {town:x.town,t:j[i].current.temperature_2m,code:j[i].current.weather_code,wind:j[i].current.wind_speed_10m,rain:j[i].current.precipitation,days,span:days.length>1?f(days[0])+' to '+f(days[days.length-1]):days.length?f(days[0]):''}})};
     idb('readwrite',s=>s.put(wx,'weather')).catch(()=>{});
   }catch{wx=wx||await idb('readonly',s=>s.get('weather')).catch(()=>null)}
   paintWx();
