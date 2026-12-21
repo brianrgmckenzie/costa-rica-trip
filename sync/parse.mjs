@@ -2,7 +2,7 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TIMED = {
-  '2026-12-23': { key: 'depart', time: '19:35', tz: 'America/Vancouver', mins: 60, replace: true },
+  '2026-12-23': { key: 'depart', time: '20:00', tz: 'America/Vancouver', mins: 60, replace: true },
   '2026-12-25': { key: 'nightwalk', summary: 'Night walk', time: '20:00', tz: 'America/Costa_Rica', mins: 120, replace: false },
   '2026-12-31': { key: 'fishing', time: '06:00', tz: 'America/Costa_Rica', mins: 240, replace: true },
 };
