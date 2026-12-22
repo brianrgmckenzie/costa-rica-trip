@@ -212,7 +212,11 @@ function stayDays(t,stop,town){
   return hit.length?hit:all;
 }
 async function loadWeather(t){
-  const st=t.stops.map(x=>({stop:x,town:x.split(',')[0].trim()})).map(o=>({...o,p:placesOf(t).find(p=>p.name.toLowerCase().includes(o.town.toLowerCase()))})).filter(x=>x.p);
+  const FALLBACK={'la fortuna':{lat:10.468,lng:-84.643},'matapalo':{lat:9.92,lng:-85.73},'tamarindo':{lat:10.299,lng:-85.841}};
+  const st=t.stops.map(x=>({stop:x,town:x.split(',')[0].trim()})).map(o=>{
+    const pl=placesOf(t),key=o.town.toLowerCase(),days=new Set(stayDays(t,o.stop,o.town));
+    const p=pl.find(p=>p.name.toLowerCase().includes(key))||pl.find(p=>days.has(p.iso))||FALLBACK[key];
+    return {...o,p}}).filter(x=>x.p);
   if(!st.length)return;
   try{
     if(!navigator.onLine)throw 0;
