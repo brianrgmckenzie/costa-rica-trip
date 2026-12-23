@@ -175,7 +175,8 @@ export function parseNotes(rows) {
   const usdItems = facts.filter(f => f.usd).map(f => f.title);
   const cents = Math.round(Math.abs(Math.abs(calc) - Math.abs(sheetNet)) * 100);
   const notes = [
-    cents > 0 ? `The net is the sheet's own figure, which uses unrounded amounts, so it is about ${cents} cents off the rounded lines above.` : '',
+    sheetNet === 0 && calc !== 0 ? 'The lines above are the original shares. The McKenzies have since paid the balance, so everyone is square.' : '',
+    sheetNet !== 0 && cents > 0 ? `The net is the sheet's own figure, which uses unrounded amounts, so it is about ${cents} cents off the rounded lines above.` : '',
     'Currencies are not converted' + (usdItems.length ? `, and ${usdItems.join(', ')} ${usdItems.length > 1 ? 'are' : 'is'} in USD.` : '.'),
   ].filter(Boolean).join(' ');
   const owes = {
@@ -183,7 +184,7 @@ export function parseNotes(rows) {
     cost: money(Math.abs(sheetNet)),
     sub: sheetNet === 0 ? 'Settled' : `${who}, net`,
     pill: sheetNet === 0 ? 'Settled' : 'Open',
-    pillClass: 'owe',
+    pillClass: sheetNet === 0 ? 'done' : 'owe',
     open: true,
     rows: [
       ['Goodmen owe McKenzies', `${money(sum(mckOwed))}\n${list(mckOwed)}`],
