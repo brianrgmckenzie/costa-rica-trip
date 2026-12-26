@@ -440,6 +440,13 @@ async function addPhotos(files){
   msg.textContent='';
   await loadPhotos();drawMap();
 }
+function twoTap(btn,label,armed,fn){
+  let t=null;
+  btn.onclick=()=>{
+    if(t){clearTimeout(t);t=null;btn.textContent=label;fn();return}
+    btn.textContent=armed;t=setTimeout(()=>{t=null;btn.textContent=label},4000);
+  };
+}
 async function openPhoto(id){
   const p=photos.find(x=>x.id===id);if(!p)return;
   const lb=document.createElement('div');lb.id='lb';lb.setAttribute('role','dialog');
@@ -447,7 +454,7 @@ async function openPhoto(id){
   lb.innerHTML=`<img alt="" src="data:image/jpeg;base64,${p.thumb}"><div>${esc(p.owner)}${p.taken_at?' · '+esc(when(p.taken_at)):''}${p.lat==null?' · no location':''}</div><div><button id="lbx">Close</button>${mine?' <button id="lbd">Delete</button>':''}</div>`;
   document.body.appendChild(lb);
   $('lbx').onclick=()=>lb.remove();
-  if(mine)$('lbd').onclick=async()=>{if(confirm('Delete this photo?')){await rpc('photo_delete',{p_token:tok(),p_id:id}).catch(()=>{});lb.remove();await loadPhotos();drawMap()}};
+  if(mine)twoTap($('lbd'),'Delete','Tap again to delete',async()=>{await rpc('photo_delete',{p_token:tok(),p_id:id}).catch(()=>{});lb.remove();await loadPhotos();drawMap()});
   try{const full=await rpc('photo_get',{p_token:tok(),p_id:id});if(full&&document.body.contains(lb))lb.querySelector('img').src='data:image/jpeg;base64,'+full}catch{}
 }
 window.openPhoto=openPhoto;
@@ -482,7 +489,12 @@ async function drawMap(){
   if(photoLayer){map.removeLayer(photoLayer);ctl.removeLayer(photoLayer)}
   photoLayer=L.layerGroup(photos.filter(p=>p.lat!=null).map(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin ph">&#128247;</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<img class="thumb" alt="" src="data:image/jpeg;base64,${p.thumb}" onclick="openPhoto('${p.id}')"><br>${esc(p.owner)}${p.taken_at?'<br>'+esc(when(p.taken_at)):''}`))).addTo(map);
   ctl.addOverlay(photoLayer,'Photos ('+photos.filter(p=>p.lat!=null).length+')');
-  $('phbar').innerHTML=me&&me.can_upload?'<label class="cal" style="display:inline-block">Add photos<input id="phfile" type="file" accept="image/*" multiple hidden></label> <span class="sub" style="font-size:13px">If a photo has no location, you will be asked to pin one on a map.</span>':'';
+  $('phbar').innerHTML=me&&me.can_upload?'<label class="cal" style="display:inline-block">Add photos<input id="phfile" type="file" accept="image/*" multiple hidden></label> <span class="sub" style="font-size:13px">If a photo has no location, you will be asked to pin one on a map.</span>'+(photos.some(p=>p.owner===me.name)?' <button type="button" id="phdel" class="cal" style="margin-left:6px">Delete all my photos</button>':''):'';
+  if($('phdel'))twoTap($('phdel'),'Delete all my photos','Tap again to delete all',async()=>{
+    $('phdel').disabled=true;
+    for(const p of photos.filter(x=>x.owner===me.name))await rpc('photo_delete',{p_token:tok(),p_id:p.id}).catch(()=>{});
+    await loadPhotos();drawMap();
+  });
   if($('phfile'))$('phfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)};
   $('phlist').innerHTML=photos.slice().reverse().map(p=>`<figure><img class="thumb" alt="Photo by ${esc(p.owner)}" src="data:image/jpeg;base64,${p.thumb}" onclick="openPhoto('${p.id}')"><figcaption class="sub" style="font-size:12px;margin:2px 0 0">${p.lat==null?'No location':esc(p.owner)}</figcaption></figure>`).join('');
   const cr=ps.filter(p=>p.lng<-82&&p.lng>-87&&p.lat<12&&p.lat>8);
