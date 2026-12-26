@@ -124,6 +124,20 @@ details.b[open] .chev{transform:rotate(90deg)}
 #bf input{flex:1;min-width:0;font:inherit;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 #bf button{font:700 14px var(--font-b);padding:10px 16px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .bdp{grid-column:1/-1;font-size:13px;color:var(--muted)}
+#lp{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
+#lp .sheet{width:100%;max-width:560px;max-height:96vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+#lp .top{display:flex;gap:12px;align-items:center}
+#lp .top img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+#lp h2{font:800 19px/1.15 var(--font-d);margin:0}
+#lp p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+#lpmap{height:46vh;min-height:260px;border-radius:16px;border:1px solid var(--line);margin:12px 0}
+#lp .row{display:flex;gap:8px;flex-wrap:wrap}
+#lp button{font:700 14px var(--font-b);padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#lp button.go{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#lp button:disabled{opacity:.45}
+#lp button:focus-visible,#lp input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#lp label.all{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}
+#lp label.all input{width:20px;height:20px;accent-color:var(--accent)}
 .cal{font:700 13px var(--font-b);margin-top:12px;padding:7px 14px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;transition:background .15s}
 .cal:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .cal:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -368,8 +382,40 @@ async function decodeImg(f){
   }finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}
 }
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+function pickLocation(name,thumb,left){
+  return new Promise(async resolve=>{
+    try{await loadLeaflet()}catch{resolve(null);return}
+    const t=lastTrip,ps=placesOf(t),today=new Date().toLocaleDateString('en-CA');
+    const start=ps.find(p=>p.iso===today)||ps.filter(p=>p.iso<=today).pop()||ps[0]||{lat:10.0,lng:-84.5};
+    const el=document.createElement('div');el.id='lp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Set photo location');
+    el.innerHTML=`<div class="sheet"><div class="top"><img alt="" src="data:image/jpeg;base64,${thumb}"><div><h2>Where was this taken?</h2><p>${esc(name)}. This photo has no location. Tap the map to drop the pin, or drag it.</p></div></div><div id="lpmap"></div><div class="row"><button type="button" id="lpme">Use my location</button><button type="button" id="lpok" class="go" disabled>Save location</button><button type="button" id="lpskip">Skip</button></div>${left>0?`<label class="all"><input type="checkbox" id="lpall"> Use this spot for the other ${left} photo${left>1?'s':''} without a location</label>`:''}</div>`;
+    document.body.appendChild(el);
+    const m=L.map('lpmap').setView([start.lat,start.lng],12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m);
+    let pin=null;
+    const icon=L.divIcon({className:'',html:'<div class="pin ph">&#128247;</div>',iconSize:[24,24],iconAnchor:[12,12]});
+    const put=(ll,zoom)=>{
+      if(pin)pin.setLatLng(ll);else{pin=L.marker(ll,{icon,draggable:true}).addTo(m)}
+      $('lpok').disabled=false;if(zoom)m.setView(ll,zoom);
+    };
+    m.on('click',e=>put(e.latlng));
+    ps.filter(p=>p.iso===today).forEach(p=>L.circleMarker([p.lat,p.lng],{radius:6,color:'#0b7a75'}).addTo(m));
+    $('lpme').onclick=()=>{
+      if(!navigator.geolocation){$('lpme').textContent='Not available';return}
+      $('lpme').textContent='Finding you...';
+      navigator.geolocation.getCurrentPosition(
+        pos=>{$('lpme').textContent='Use my location';put(L.latLng(pos.coords.latitude,pos.coords.longitude),17)},
+        ()=>{$('lpme').textContent='Location blocked. Tap the map instead.'},
+        {enableHighAccuracy:true,timeout:15000});
+    };
+    const done=v=>{m.remove();el.remove();resolve(v)};
+    $('lpok').onclick=()=>{const ll=pin.getLatLng();done({lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),all:!!($('lpall')&&$('lpall').checked)})};
+    $('lpskip').onclick=()=>done(null);
+    setTimeout(()=>m.invalidateSize(),200);
+  });
+}
 async function addPhotos(files){
-  const msg=$('phbar');let ok=0;
+  const msg=$('phbar');let ok=0,batchLoc=null;
   await exifrLib().catch(()=>{});
   for(const f of files){
     msg.textContent=`Uploading ${ok+1} of ${files.length}...`;
@@ -378,6 +424,15 @@ async function addPhotos(files){
       try{gps=await window.exifr.gps(f);const o=await window.exifr.parse(f);taken=o&&o.DateTimeOriginal?new Date(o.DateTimeOriginal).toISOString():null}catch{}
       const bmp=await decodeImg(f);
       const full=await b64(await jpg(bmp,1600,.8)),thumb=await b64(await jpg(bmp,320,.7));
+      if(!gps){
+        if(batchLoc)gps=batchLoc;
+        else{
+          msg.textContent='';
+          const r=await pickLocation(f.name,thumb,files.length-1-files.indexOf(f));
+          if(r){gps={latitude:r.lat,longitude:r.lng};if(r.all)batchLoc=gps}
+          msg.textContent=`Uploading ${ok+1} of ${files.length}...`;
+        }
+      }
       await rpc('photo_add',{p_token:tok(),p_taken:taken,p_lat:gps?gps.latitude:null,p_lng:gps?gps.longitude:null,p_note:'',p_thumb:thumb,p_full:full});
       ok++;
     }catch(e){msg.textContent='Could not add '+f.name+'. '+(e.message==='400'?'Too large or not allowed.':e.message==='401'||e.message==='403'||e.message==='404'?'The server refused it. Tell Brian.':'Try another photo.');await new Promise(r=>setTimeout(r,2500))}
@@ -427,7 +482,7 @@ async function drawMap(){
   if(photoLayer){map.removeLayer(photoLayer);ctl.removeLayer(photoLayer)}
   photoLayer=L.layerGroup(photos.filter(p=>p.lat!=null).map(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin ph">&#128247;</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<img class="thumb" alt="" src="data:image/jpeg;base64,${p.thumb}" onclick="openPhoto('${p.id}')"><br>${esc(p.owner)}${p.taken_at?'<br>'+esc(when(p.taken_at)):''}`))).addTo(map);
   ctl.addOverlay(photoLayer,'Photos ('+photos.filter(p=>p.lat!=null).length+')');
-  $('phbar').innerHTML=me&&me.can_upload?'<label class="cal" style="display:inline-block">Add photos<input id="phfile" type="file" accept="image/*" multiple hidden></label> <span class="sub" style="font-size:13px">Pick the original so its location is kept.</span>':'';
+  $('phbar').innerHTML=me&&me.can_upload?'<label class="cal" style="display:inline-block">Add photos<input id="phfile" type="file" accept="image/*" multiple hidden></label> <span class="sub" style="font-size:13px">If a photo has no location, you will be asked to pin one on a map.</span>':'';
   if($('phfile'))$('phfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)};
   $('phlist').innerHTML=photos.slice().reverse().map(p=>`<figure><img class="thumb" alt="Photo by ${esc(p.owner)}" src="data:image/jpeg;base64,${p.thumb}" onclick="openPhoto('${p.id}')"><figcaption class="sub" style="font-size:12px;margin:2px 0 0">${p.lat==null?'No location':esc(p.owner)}</figcaption></figure>`).join('');
   const cr=ps.filter(p=>p.lng<-82&&p.lng>-87&&p.lat<12&&p.lat>8);
