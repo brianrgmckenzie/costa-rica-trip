@@ -355,9 +355,18 @@ async function loadPhotos(){
 }
 const jpg=(src,max,q)=>new Promise((res,rej)=>{
   const k=Math.min(1,max/Math.max(src.width,src.height)),c=document.createElement('canvas');
-  c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src._im||src,0,0,c.width,c.height);
   c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q);
 });
+async function decodeImg(f){
+  try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch{}
+  try{return await createImageBitmap(f)}catch{}
+  const u=URL.createObjectURL(f);
+  try{
+    const im=new Image();im.src=u;await im.decode();
+    return {width:im.naturalWidth,height:im.naturalHeight,_im:im};
+  }finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}
+}
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
 async function addPhotos(files){
   const msg=$('phbar');let ok=0;
@@ -367,11 +376,11 @@ async function addPhotos(files){
     try{
       let gps=null,taken=null;
       try{gps=await window.exifr.gps(f);const o=await window.exifr.parse(f);taken=o&&o.DateTimeOriginal?new Date(o.DateTimeOriginal).toISOString():null}catch{}
-      const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+      const bmp=await decodeImg(f);
       const full=await b64(await jpg(bmp,1600,.8)),thumb=await b64(await jpg(bmp,320,.7));
       await rpc('photo_add',{p_token:tok(),p_taken:taken,p_lat:gps?gps.latitude:null,p_lng:gps?gps.longitude:null,p_note:'',p_thumb:thumb,p_full:full});
       ok++;
-    }catch(e){msg.textContent='Could not add '+f.name+'. '+(e.message==='400'?'Too large or not allowed.':'Try a JPEG.');await new Promise(r=>setTimeout(r,2500))}
+    }catch(e){msg.textContent='Could not add '+f.name+'. '+(e.message==='400'?'Too large or not allowed.':e.message==='401'||e.message==='403'||e.message==='404'?'The server refused it. Tell Brian.':'Try another photo.');await new Promise(r=>setTimeout(r,2500))}
   }
   msg.textContent='';
   await loadPhotos();drawMap();
@@ -481,7 +490,7 @@ function downloadIcs(which){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=which==='all'?'costa-rica-trip.ics':'costa-rica-'+which+'.ics';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.cal');if(b)downloadIcs(b.dataset.day)});
+document.addEventListener('click',e=>{const b=e.target.closest('.cal[data-day]');if(b)downloadIcs(b.dataset.day)});
 function netOff(d){
   const n=$('net');n.textContent='Offline. Last updated '+when((d&&d.trip&&d.trip.updated_at)||(d&&d.savedAt)||Date.now())+'.';n.hidden=false;
 }
