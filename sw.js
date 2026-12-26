@@ -1,4 +1,4 @@
-const V = 'trip-shell-v2';
+const V = 'trip-shell-v3';
 const M = 'trip-map-v1';
 const home = new URL('index.html', self.registration.scope).href;
 
@@ -18,6 +18,21 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   const ok = u.origin === location.origin || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com' || u.hostname === 'unpkg.com' || u.hostname === 'tile.openstreetmap.org';
   if (!ok) return;
+  // The page itself: network first, so an update shows on the next load. Cached copy is the offline fallback.
+  if (r.mode === 'navigate' || u.pathname.endsWith('/index.html')) {
+    e.respondWith(
+      caches.open(V).then(async c => {
+        try {
+          const res = await fetch(r, { cache: 'no-cache' });
+          if (res.ok) c.put(home, res.clone());
+          return res;
+        } catch {
+          return (await c.match(home)) || Response.error();
+        }
+      }),
+    );
+    return;
+  }
   e.respondWith(
     caches.open(V).then(async c => {
       const store = u.origin === location.origin || u.hostname.startsWith('fonts.') ? c : await caches.open(M);
