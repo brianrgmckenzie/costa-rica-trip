@@ -387,10 +387,11 @@ function pickLocation(name,thumb,left){
     try{await loadLeaflet()}catch{resolve(null);return}
     const t=lastTrip,ps=placesOf(t),today=new Date().toLocaleDateString('en-CA');
     const start=ps.find(p=>p.iso===today)||ps.filter(p=>p.iso<=today).pop()||ps[0]||{lat:10.0,lng:-84.5};
+    let last=null;try{const j=JSON.parse(localStorage.getItem('trip_lastloc')||'null');if(j&&Number.isFinite(j.lat)&&Number.isFinite(j.lng))last=j}catch{}
     const el=document.createElement('div');el.id='lp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Set photo location');
-    el.innerHTML=`<div class="sheet"><div class="top"><img alt="" src="data:image/jpeg;base64,${thumb}"><div><h2>Where was this taken?</h2><p>${esc(name)}. This photo has no location. Tap the map to drop the pin, or drag it.</p></div></div><div id="lpmap"></div><div class="row"><button type="button" id="lpme">Use my location</button><button type="button" id="lpok" class="go" disabled>Save location</button><button type="button" id="lpskip">Skip</button></div>${left>0?`<label class="all"><input type="checkbox" id="lpall"> Use this spot for the other ${left} photo${left>1?'s':''} without a location</label>`:''}</div>`;
+    el.innerHTML=`<div class="sheet"><div class="top"><img alt="" src="data:image/jpeg;base64,${thumb}"><div><h2>Where was this taken?</h2><p>${esc(name)}. ${last?'The pin is at the spot you picked for your last photo. Move it if this one was taken somewhere else.':'This photo has no location. Tap the map to drop the pin, or drag it.'}</p></div></div><div id="lpmap"></div><div class="row"><button type="button" id="lpme">Use my location</button><button type="button" id="lpok" class="go" disabled>Save location</button><button type="button" id="lpskip">Skip</button></div>${left>0?`<label class="all"><input type="checkbox" id="lpall"> Use this spot for the other ${left} photo${left>1?'s':''} without a location</label>`:''}</div>`;
     document.body.appendChild(el);
-    const m=L.map('lpmap').setView([start.lat,start.lng],12);
+    const m=L.map('lpmap').setView(last?[last.lat,last.lng]:[start.lat,start.lng],last?16:12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m);
     let pin=null;
     const icon=L.divIcon({className:'',html:'<div class="pin ph">&#128247;</div>',iconSize:[24,24],iconAnchor:[12,12]});
@@ -399,6 +400,7 @@ function pickLocation(name,thumb,left){
       $('lpok').disabled=false;if(zoom)m.setView(ll,zoom);
     };
     m.on('click',e=>put(e.latlng));
+    if(last)put(L.latLng(last.lat,last.lng));
     ps.filter(p=>p.iso===today).forEach(p=>L.circleMarker([p.lat,p.lng],{radius:6,color:'#0b7a75'}).addTo(m));
     $('lpme').onclick=()=>{
       if(!navigator.geolocation){$('lpme').textContent='Not available';return}
@@ -409,7 +411,7 @@ function pickLocation(name,thumb,left){
         {enableHighAccuracy:true,timeout:15000});
     };
     const done=v=>{m.remove();el.remove();resolve(v)};
-    $('lpok').onclick=()=>{const ll=pin.getLatLng();done({lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),all:!!($('lpall')&&$('lpall').checked)})};
+    $('lpok').onclick=()=>{const ll=pin.getLatLng();try{localStorage.setItem('trip_lastloc',JSON.stringify({lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6)}))}catch{}done({lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),all:!!($('lpall')&&$('lpall').checked)})};
     $('lpskip').onclick=()=>done(null);
     setTimeout(()=>m.invalidateSize(),200);
   });
